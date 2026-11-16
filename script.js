@@ -31,7 +31,7 @@ if (form) {
   };
   date.min = today();
   button.disabled = false;
-  button.textContent = configured ? 'Send inquiry' : 'Prepare inquiry';
+  button.textContent = configured ? 'Send inquiry' : 'Prepare booking request';
   if (configured) help.textContent = 'Send your event inquiry below. SweetdreamsbyMily will contact you to discuss availability and pricing. An inquiry does not reserve your date. Your details are processed by Formspree to deliver your request.';
   const showMessage = (text, state) => {
     message.textContent = text;
@@ -41,8 +41,11 @@ if (form) {
   const prepareDraft = () => {
     const data = new FormData(form);
     summary.value = 'SweetdreamsbyMily booking inquiry\n\n' +
-      [['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'], ['Event date', 'event_date'], ['Location', 'location'], ['Package', 'package'], ['Details', 'details']]
+      [['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'], ['Event date', 'event_date'], ['Setup time (Central Time)', 'setup_time'], ['Event type', 'event_type'], ['Location', 'location'], ['Package', 'package'], ['Details', 'details'], ['Booking terms', 'deposit_agreement']]
         .map(([label, key]) => label + ': ' + (data.get(key) || 'Not provided')).join('\n');
+    summary.value += '\n\nPlease confirm availability and send an invoice with a secure link for the $100 deposit.';
+    document.getElementById('bookingEmailLink').href = 'mailto:sweetdreamsbymily@gmail.com?subject=' + encodeURIComponent('Booking request — ' + data.get('event_date')) + '&body=' + encodeURIComponent(summary.value);
+    document.getElementById('bookingTextLink').href = 'sms:+13462885823?body=' + encodeURIComponent(summary.value);
     draft.hidden = false;
   };
   form.addEventListener('input', () => {
@@ -53,13 +56,13 @@ if (form) {
     event.preventDefault();
     if (sending) return;
     date.min = today();
-    form.querySelectorAll('input:not([type="date"]), textarea').forEach(field => {
+    form.querySelectorAll('input:not([type="date"]):not([type="checkbox"]), textarea').forEach(field => {
       field.value = field.value.trim();
     });
     if (!form.reportValidity()) return;
     if (!configured) {
       prepareDraft();
-      showMessage('Your inquiry is ready to copy. It has not been sent. Use the contact details below to send it to SweetdreamsbyMily.', 'fallback');
+      showMessage('Your booking request is ready. Choose Email booking request or Text booking request below, then send it from your app. Your date is not yet reserved.', 'fallback');
       return;
     }
     sending = true;
